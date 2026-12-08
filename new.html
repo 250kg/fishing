@@ -1861,7 +1861,7 @@
             return blob;
         }
 
-        // 把固件写入 RPI-RP2 驱动器（写入完成后开发板会自动重启，close 报错属正常）
+        // 把固件写入 RPI-RP2 驱动器（写入完成后设备会自动重启，close 报错属正常）
         async function writeFirmwareToDrive(dirHandle, blob) {
             const fileHandle = await dirHandle.getFileHandle(FIRMWARE_FILE_NAME, { create: true });
             const writable = await fileHandle.createWritable();
@@ -1886,7 +1886,7 @@
             setFwProgress(0);
             setFwStage('正在让设备进入刷机模式…');
 
-            // 1. 发送刷机指令，让开发板重启到 BOOTSEL
+            // 1. 发送刷机指令，让设备重启到 BOOTSEL
             try {
                 await sendControlCommand(0x2F, 0);
             } catch (e) {
@@ -2027,7 +2027,7 @@
             await barDone;
             setFwProgress(100);
             setFwStage('固件升级完成，页面即将自动刷新…');
-            document.getElementById('fwHint').textContent = '开发板正在重启，请稍候…';
+            document.getElementById('fwHint').textContent = '设备正在重启，请稍候…';
             await sleepFw(900);
             window.location.reload();
         }
