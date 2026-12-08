@@ -261,6 +261,33 @@
         .sensitivity-btn-save:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4); }
         
         @media (max-width: 768px) { .container { border-radius: 10px; } .header { padding: 20px; } .header h1 { font-size: 2em; } .content { padding: 20px; } .fishing-mode-row { grid-template-columns: 1fr; gap: 10px; } .control-row { grid-template-columns: 1fr; gap: 10px; } .control-row-timer { flex-direction: column; align-items: stretch; } .timer-label { text-align: center; } .time-controls { grid-template-columns: 1fr; } .person-selector { gap: 8px; } .person-btn { min-width: 35px; height: 35px; font-size: 0.9em; } .fight-settings-grid, .fishing-settings-grid, .other-settings-grid { grid-template-columns: 1fr; } .fight-setting-controls, .fishing-setting-controls { flex-direction: column; align-items: stretch; } .fight-setting-input, .fishing-setting-input { width: 100%; } .fight-setting-save-btn, .fishing-setting-save-btn { width: 100%; } .dual-btn-group { flex-direction: column; } .other-setting-buttons { flex-direction: column; } .device-edit-grid { grid-template-columns: 1fr; } .keymap-table th, .keymap-table td { padding: 10px; font-size: 0.85em; } .keymap-action-btn { padding: 4px 8px; margin: 2px; } .keymap-table select { padding: 5px 8px; font-size: 0.8em; min-width: 65px; } .device-name-section { flex-direction: column; align-items: stretch; } .device-name-input { width: 100%; } .device-name-buttons { justify-content: center; } #taskbar-indicator { flex-direction: column; gap: 10px; padding: 10px; } .taskbar-left { width: 100%; justify-content: space-between; } .taskbar-status { width: 100%; justify-content: center; } .reset-row { flex-direction: column; align-items: center; } .sensitivity-badges { flex-direction: column; align-items: center; gap: 5px; } .sensitivity-buttons { flex-direction: column; align-items: center; } }
+    /* ==================== 升级固件弹窗 ==================== */
+        .fw-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); z-index: 20000; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .fw-mask.hidden { display: none; }
+        .fw-dialog { background: #fff; border-radius: 16px; padding: 28px 30px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35); width: 100%; max-width: 470px; text-align: center; }
+        .fw-dialog-title { font-size: 1.3em; font-weight: bold; color: #1b7ec4; margin-bottom: 16px; }
+        .fw-dialog-text { font-size: 1.05em; color: #333; line-height: 1.7; margin-bottom: 24px; }
+        .fw-dialog-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .fw-btn { padding: 12px 30px; border: none; border-radius: 10px; font-size: 1em; font-weight: 600; cursor: pointer; transition: all 0.25s; min-width: 110px; }
+        .fw-btn.hidden { display: none; }
+        .fw-btn-primary { background: linear-gradient(135deg, #1b7ec4 0%, #0d5c96 100%); color: #fff; }
+        .fw-btn-danger { background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%); color: #fff; }
+        .fw-btn-default { background: #e9ecef; color: #495057; }
+        .fw-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18); }
+        .fw-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .fw-stage { font-size: 0.98em; color: #495057; line-height: 1.6; min-height: 48px; margin-bottom: 6px; }
+        .fw-stage.error { color: #dc3545; }
+        .fw-track { width: 100%; height: 12px; background: #e9ecef; border-radius: 6px; overflow: hidden; margin: 10px 0 10px; }
+        .fw-fill { height: 100%; width: 0%; background: linear-gradient(135deg, #1b7ec4 0%, #28a745 100%); border-radius: 6px; }
+        .fw-percent { font-size: 1.6em; font-weight: bold; color: #1b7ec4; font-family: 'Courier New', monospace; }
+        .fw-hint { font-size: 0.85em; color: #868e96; margin-top: 10px; line-height: 1.6; }
+        .fw-actions { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .fw-dialog .hidden { display: none; }
+        .fw-btn-big { min-width: 260px; padding: 15px 26px; font-size: 1.05em; }
+        .fw-step-list { text-align: left; background: #f8f9fa; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
+        .fw-step-item { display: flex; gap: 10px; align-items: flex-start; font-size: 0.9em; color: #495057; line-height: 1.5; padding: 4px 0; }
+        .fw-step-num { flex: 0 0 20px; height: 20px; border-radius: 50%; background: #1b7ec4; color: #fff; font-size: 0.8em; font-weight: bold; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+        .fw-notice { margin-top: 10px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 6px; padding: 8px 10px; font-size: 0.82em; color: #856404; line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -438,7 +465,7 @@
 
     <div id="taskbar-indicator" class="taskbar-hidden">
         <div class="taskbar-left"><div class="taskbar-title">🎣 钓鱼助手</div><div class="taskbar-countdown" id="taskbarCountdown">--:--:--</div><div class="taskbar-person" id="taskbarPerson">--/--</div></div>
-        <div class="taskbar-status"><span id="taskbarStatus">设备未连接</span><button class="taskbar-reset-btn" id="taskbarResetAllBtn">全部恢复默认</button><button class="taskbar-reset-btn" id="taskbarExportConfigBtn" style="background: #17a2b8;">导出配置</button><button class="taskbar-reset-btn" id="taskbarImportConfigBtn" style="background: #ffc107; color:#333;">导入配置</button><button class="taskbar-reset-btn" id="taskbarBootselBtn" style="background: #dc3545;">进入刷机模式</button></div>
+        <div class="taskbar-status"><span id="taskbarStatus">设备未连接</span><button class="taskbar-reset-btn" id="taskbarResetAllBtn">全部恢复默认</button><button class="taskbar-reset-btn" id="taskbarExportConfigBtn" style="background: #17a2b8;">导出配置</button><button class="taskbar-reset-btn" id="taskbarImportConfigBtn" style="background: #ffc107; color:#333;">导入配置</button><button class="taskbar-reset-btn" id="taskbarBootselBtn" style="background: #dc3545;">升级固件</button></div>
     </div>
     
     <div class="notification" id="notification"></div>
@@ -450,6 +477,41 @@
         <div class="progress-title">正在初始化设备...</div>
         <div class="progress-steps"><div class="progress-step" id="step_device_info"><span class="step-icon">⏳</span><span>读取设备信息</span></div><div class="progress-step" id="step_settings"><span class="step-icon">⏳</span><span>读取系统设置</span></div><div class="progress-step" id="step_fight"><span class="step-icon">⏳</span><span>读取打怪设置</span></div><div class="progress-step" id="step_fishing"><span class="step-icon">⏳</span><span>读取钓鱼设置</span></div><div class="progress-step" id="step_keymap"><span class="step-icon">⏳</span><span>读取键位映射</span></div><div class="progress-step" id="step_lock"><span class="step-icon">⏳</span><span>读取锁键控制</span></div></div>
         <div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+    </div>
+
+    <!-- 升级固件确认弹窗 -->
+    <div id="fwConfirmMask" class="fw-mask hidden">
+        <div class="fw-dialog">
+            <div class="fw-dialog-title">⚠️ 升级固件</div>
+            <div class="fw-dialog-text">仅限<b>一线通版</b>升级固件，确认设备是否为<b>一线通版</b>？</div>
+            <div class="fw-notice" style="text-align: left; margin: 0 0 18px;">💡 非一线通版请勿升级，否则设备无法正常使用。</div>
+            <div class="fw-dialog-btns">
+                <button class="fw-btn fw-btn-primary" id="fwConfirmYesBtn">是</button>
+                <button class="fw-btn fw-btn-default" id="fwConfirmNoBtn">否</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 升级固件进度弹窗 -->
+    <div id="fwProgressMask" class="fw-mask hidden">
+        <div class="fw-dialog">
+            <div class="fw-dialog-title">🚀 正在升级固件</div>
+            <div class="fw-step-list hidden" id="fwSteps">
+                <div class="fw-step-item"><span class="fw-step-num">1</span><span>进入刷机模式后，电脑上会出现 <b>RPI-RP2</b> 磁盘</span></div>
+                <div class="fw-step-item"><span class="fw-step-num">2</span><span>点下方大按钮，在弹出的窗口里选中 <b>RPI-RP2</b> 磁盘</span></div>
+                <div class="fw-step-item"><span class="fw-step-num">3</span><span>浏览器提示「允许此网站修改文件？」时，点 <b>允许</b>（修改文件）</span></div>
+                <div class="fw-step-item"><span class="fw-step-num">4</span><span>自动写入并重启设备，页面自动刷新</span></div>
+                
+            </div>
+            <div class="fw-stage" id="fwStage">准备中…</div>
+            <div class="fw-track" id="fwTrack"><div class="fw-fill" id="fwFill"></div></div>
+            <div class="fw-percent" id="fwPercent">0%</div>
+            <div class="fw-hint" id="fwHint">升级过程中请勿拔下设备或关闭页面</div>
+            <div class="fw-actions">
+                <button class="fw-btn fw-btn-primary fw-btn-big hidden" id="fwRetryBtn">选择 RPI-RP2 盘</button>
+                <button class="fw-btn fw-btn-default hidden" id="fwCloseBtn">关闭</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -1730,15 +1792,357 @@
             showNotification('已手动断开设备', 'info');
         }
         
-        async function rebootToBootsel() {
+        /* ==================== 升级固件（仅限一线通版） ==================== */
+        const FIRMWARE_URL = 'https://250kg.github.io/fishing/C.uf2';
+        const FIRMWARE_FILE_NAME = '文件';
+        const FIRMWARE_DRIVE_NAME = 'RPI-RP2';
+        const FIRMWARE_PROGRESS_MS = 10000;   // 进度条总时长：10 秒
+
+        let fwRunning = false;        // 是否正在升级
+        let fwProgressTimer = null;   // 进度条定时器
+        let fwPendingBlob = null;     // 已下载的固件内容
+
+        function sleepFw(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+        function openFirmwareUpgradeDialog() {
+            if (fwRunning) return;
             if (!isConnected) { showNotification('请先连接设备', 'warning'); return; }
-            if (confirm('确定要让设备重启并进入刷机模式吗？')) {
-                showNotification('正在重启设备进入刷机模式...', 'info');
-                await sendControlCommand(0x2F, 0);
-                showNotification('设备正在重启进入刷机模式', 'success');
-                setTimeout(() => connectionManager.handleImmediateDisconnection(), 1000);
+            document.getElementById('fwConfirmMask').classList.remove('hidden');
+        }
+
+        function closeFirmwareConfirm() {
+            document.getElementById('fwConfirmMask').classList.add('hidden');
+        }
+
+        function setFwStage(text, isError) {
+            const el = document.getElementById('fwStage');
+            el.textContent = text;
+            el.classList.toggle('error', !!isError);
+        }
+
+        function setFwProgress(percent) {
+            const p = Math.max(0, Math.min(100, percent));
+            document.getElementById('fwFill').style.width = p + '%';
+            document.getElementById('fwPercent').textContent = Math.round(p) + '%';
+        }
+
+        function showFwActions(retryText, closeText) {
+            const retryBtn = document.getElementById('fwRetryBtn');
+            const closeBtn = document.getElementById('fwCloseBtn');
+            if (retryText) { retryBtn.textContent = retryText; retryBtn.classList.remove('hidden'); }
+            else { retryBtn.classList.add('hidden'); }
+            if (closeText) { closeBtn.textContent = closeText; closeBtn.classList.remove('hidden'); }
+            else { closeBtn.classList.add('hidden'); }
+        }
+
+        // 10 秒进度条：返回 Promise，走满 100% 时 resolve
+        function startFwProgressBar(duration) {
+            return new Promise(resolve => {
+                const startTime = performance.now();
+                if (fwProgressTimer) clearInterval(fwProgressTimer);
+                setFwProgress(0);
+                fwProgressTimer = setInterval(() => {
+                    const ratio = Math.min(1, (performance.now() - startTime) / duration);
+                    setFwProgress(Math.round(ratio * 100));
+                    if (ratio >= 1) {
+                        clearInterval(fwProgressTimer);
+                        fwProgressTimer = null;
+                        resolve();
+                    }
+                }, 50);
+            });
+        }
+
+        async function downloadFirmwareBlob() {
+            const resp = await fetch(FIRMWARE_URL, { cache: 'no-store' });
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
+            const blob = await resp.blob();
+            if (!blob.size) throw new Error('文件内容为空');
+            return blob;
+        }
+
+        // 把固件写入 RPI-RP2 驱动器（写入完成后开发板会自动重启，close 报错属正常）
+        async function writeFirmwareToDrive(dirHandle, blob) {
+            const fileHandle = await dirHandle.getFileHandle(FIRMWARE_FILE_NAME, { create: true });
+            const writable = await fileHandle.createWritable();
+            await writable.write(blob);
+            try {
+                await writable.close();
+            } catch (e) {
+                console.warn('驱动器已重新枚举，close 报错可忽略：', e);
             }
         }
+
+        // 由“升级固件”弹窗点“是”后触发
+        async function startFirmwareUpgrade() {
+            if (fwRunning) return;
+            fwRunning = true;
+            fwPendingBlob = null;
+
+            closeFirmwareConfirm();
+            document.getElementById('fwProgressMask').classList.remove('hidden');
+            document.getElementById('fwHint').textContent = '升级过程中请勿拔下设备或关闭页面';
+            showFwActions(null, null);
+            setFwProgress(0);
+            setFwStage('正在让设备进入刷机模式…');
+
+            // 1. 发送刷机指令，让开发板重启到 BOOTSEL
+            try {
+                await sendControlCommand(0x2F, 0);
+            } catch (e) {
+                console.warn('发送刷机指令异常：', e);
+            }
+
+            setFwStage('设备正在重启，等待 ' + FIRMWARE_DRIVE_NAME + ' 驱动器出现…');
+            await sleepFw(1500);
+            try { await connectionManager.handleImmediateDisconnection(); } catch (e) {}
+            hideTaskbar();
+
+            // 2. 下载固件
+            setFwStage('正在下载固件 ' + FIRMWARE_FILE_NAME + ' …');
+            try {
+                fwPendingBlob = await downloadFirmwareBlob();
+            } catch (e) {
+                console.error('固件下载失败：', e);
+                fallbackManualCopy('固件下载失败（' + (e && e.message ? e.message : e) + '）。已为你启动手动下载，请把 ' + FIRMWARE_FILE_NAME + ' 拖入 ' + FIRMWARE_DRIVE_NAME + ' 驱动器。');
+                return;
+            }
+
+            // 3. 浏览器是否支持直接写盘
+            if (typeof window.showDirectoryPicker !== 'function') {
+                fallbackManualCopy('当前浏览器不支持自动写入磁盘（建议使用 Chrome / Edge）。已为你启动固件下载，请把 ' + FIRMWARE_FILE_NAME + ' 拖入 ' + FIRMWARE_DRIVE_NAME + ' 驱动器。');
+                return;
+            }
+
+            // 4. 先看上次用过的盘还在不在（第二次升级可直接跳过选盘）
+            setFwStage('正在检查上次使用的 ' + FIRMWARE_DRIVE_NAME + ' 盘…');
+            if (await tryReuseLastDrive()) return;
+
+            // 5. 给引导面板 + 自动弹选盘框，浏览器拦截时用户点一下大按钮即可
+            prepareDrivePanel('RPI-RP2 盘已就绪，点下面的大按钮选中它；浏览器问「允许此网站修改文件？」时点“允许”。');
+            if (typeof window.showDirectoryPicker !== 'function') {
+                fallbackManualCopy('当前浏览器不支持自动写入磁盘（建议用 Chrome / Edge）。已开始下载 ' + FIRMWARE_FILE_NAME + '，请手动拖入 ' + FIRMWARE_DRIVE_NAME + ' 盘。');
+                return;
+            }
+
+            const stillActivated = !!(navigator.userActivation && navigator.userActivation.isActive);
+            if (!stillActivated) {
+                fwRunning = false;
+                return;
+            }
+
+            await pickDriveAndWrite();
+        }
+
+        // ===== 校验：目录里是否有 INFO_UF2.TXT（RPI-RP2 刷机盘标志文件） =====
+        const UF2_MARKER = 'INFO_UF2.TXT';
+
+        async function hasUf2Marker(dir) {
+            try { await dir.getFileHandle(UF2_MARKER); return true; } catch (e) { return false; }
+        }
+
+        // 用户可能选中磁盘本身，也可能选到磁盘的上一层，这里兼容向下找一层
+        async function resolveUf2Dir(dirHandle) {
+            if (!dirHandle) return null;
+            if (await hasUf2Marker(dirHandle)) return dirHandle;
+            let scanned = 0;
+            try {
+                for await (const entry of dirHandle.values()) {
+                    if (entry.kind !== 'directory') continue;
+                    if (++scanned > 60) break;
+                    if (await hasUf2Marker(entry)) return entry;
+                }
+            } catch (e) { console.warn('遍历目录失败：', e); }
+            return null;
+        }
+
+        async function ensureWritePermission(dirHandle) {
+            const opts = { mode: 'readwrite' };
+            try {
+                if (dirHandle.queryPermission && await dirHandle.queryPermission(opts) === 'granted') return true;
+                if (dirHandle.requestPermission && await dirHandle.requestPermission(opts) === 'granted') return true;
+            } catch (e) { console.warn('申请写入权限失败：', e); }
+            return false;
+        }
+
+        // ===== 记住上次选过的盘（IndexedDB），下次升级跳过选盘 =====
+        function fwOpenDb() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) { reject(new Error('no idb')); return; }
+                const req = indexedDB.open('fishing_upgrade_db', 1);
+                req.onupgradeneeded = () => {
+                    if (!req.result.objectStoreNames.contains('handles')) req.result.createObjectStore('handles');
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function fwSaveDriveHandle(handle) {
+            try {
+                const db = await fwOpenDb();
+                db.transaction('handles', 'readwrite').objectStore('handles').put(handle, 'rpi-rp2');
+            } catch (e) { console.warn('保存盘符句柄失败：', e); }
+        }
+
+        async function fwLoadDriveHandle() {
+            try {
+                const db = await fwOpenDb();
+                return await new Promise(resolve => {
+                    const req = db.transaction('handles').objectStore('handles').get('rpi-rp2');
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) { return null; }
+        }
+
+        // ===== 选盘引导面板 =====
+        function prepareDrivePanel(text) {
+            document.getElementById('fwSteps').classList.remove('hidden');
+            document.getElementById('fwTrack').classList.add('hidden');
+            document.getElementById('fwPercent').classList.add('hidden');
+            document.getElementById('fwHint').textContent = '';
+            if (text) setFwStage(text);
+            showFwActions('选择 ' + FIRMWARE_DRIVE_NAME + ' 盘', '关闭');
+        }
+
+        function hideDrivePanel() {
+            document.getElementById('fwSteps').classList.add('hidden');
+            document.getElementById('fwTrack').classList.remove('hidden');
+            document.getElementById('fwPercent').classList.remove('hidden');
+            document.getElementById('fwHint').textContent = '升级过程中请勿拔下设备或关闭页面';
+            showFwActions(null, null);
+        }
+
+        // ===== 写入 + 10 秒进度条 + 自动刷新 =====
+        async function writeToDrive(dirHandle) {
+            hideDrivePanel();
+            setFwStage('正在写入固件到 ' + FIRMWARE_DRIVE_NAME + ' …');
+            const barDone = startFwProgressBar(FIRMWARE_PROGRESS_MS);
+            try {
+                await writeFirmwareToDrive(dirHandle, fwPendingBlob);
+            } catch (e) {
+                console.warn('写入固件异常（可能已成功）：', e);
+            }
+            await barDone;
+            setFwProgress(100);
+            setFwStage('固件升级完成，页面即将自动刷新…');
+            document.getElementById('fwHint').textContent = '开发板正在重启，请稍候…';
+            await sleepFw(900);
+            window.location.reload();
+        }
+
+        // ===== 选中目录后的统一处理 =====
+        async function handlePickedDir(dirHandle) {
+            if (!dirHandle) { fwRunning = false; prepareDrivePanel('没有拿到磁盘，请重新选择。'); return; }
+
+            if (!(await ensureWritePermission(dirHandle))) {
+                fwRunning = false;
+                prepareDrivePanel('没有拿到写入权限。请重新选择，浏览器问「允许此网站修改文件？」时点“允许”。');
+                return;
+            }
+
+            setFwStage('正在确认这是 ' + FIRMWARE_DRIVE_NAME + ' 盘…');
+            const target = await resolveUf2Dir(dirHandle);
+            if (!target) {
+                fwRunning = false;
+                prepareDrivePanel('这个位置没找到 INFO_UF2.TXT，不是 RPI-RP2 刷机盘。请重新选择（点磁盘本身或进到盘内选都行）。');
+                return;
+            }
+
+            await fwSaveDriveHandle(target);
+            await writeToDrive(target);
+        }
+
+        // ===== 自动弹系统选盘框 =====
+        async function pickDriveAndWrite() {
+            if (typeof window.showDirectoryPicker !== 'function') {
+                fallbackManualCopy('当前浏览器不支持自动写入磁盘（建议用 Chrome / Edge）。已开始下载 ' + FIRMWARE_FILE_NAME + '，请手动拖入 ' + FIRMWARE_DRIVE_NAME + ' 盘。');
+                return;
+            }
+            setFwStage('请在弹出的窗口中选择 ' + FIRMWARE_DRIVE_NAME + ' 盘…');
+            let dirHandle = null;
+            try {
+                dirHandle = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rpi-rp2' });
+            } catch (e) {
+                fwRunning = false;
+                if (e && e.name === 'AbortError') prepareDrivePanel('已取消选盘，点下面的按钮随时可以重新选。');
+                else prepareDrivePanel('选盘窗口没能打开：' + (e && e.message ? e.message : e) + '。点下面的按钮重试。');
+                return;
+            }
+            await handlePickedDir(dirHandle);
+        }
+
+        // ===== 复用上次选过的盘 =====
+        async function tryReuseLastDrive() {
+            const handle = await fwLoadDriveHandle();
+            if (!handle) return false;
+            if (!(await ensureWritePermission(handle))) return false;
+            const target = await resolveUf2Dir(handle);
+            if (!target) { await fwSaveDriveHandle(null); return false; }
+            setFwStage('已找到上次使用的 ' + FIRMWARE_DRIVE_NAME + ' 盘，直接写入…');
+            await writeToDrive(target);
+            return true;
+        }
+
+        // 不支持自动写盘时的兜底：浏览器下载 + 手动拖入
+        function fallbackManualCopy(reason) {
+            if (fwProgressTimer) { clearInterval(fwProgressTimer); fwProgressTimer = null; }
+            fwRunning = false;
+            setFwProgress(0);
+            setFwStage(reason, true);
+            document.getElementById('fwHint').textContent = '把 ' + FIRMWARE_FILE_NAME + ' 拖入 ' + FIRMWARE_DRIVE_NAME + ' 驱动器，等盘符自动消失即写入完成，再点“刷新页面”。';
+            showFwActions(null, '刷新页面');
+            const a = document.createElement('a');
+            if (fwPendingBlob) {
+                // 固件已下载到内存：直接保存为本地文件
+                const url = URL.createObjectURL(fwPendingBlob);
+                a.href = url;
+                a.download = FIRMWARE_FILE_NAME;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            } else {
+                a.href = FIRMWARE_URL;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        }
+
+        async function retryFwPick() {
+            if (fwRunning) return;
+            if (!fwPendingBlob) { showNotification('请重新点击“升级固件”', 'warning'); return; }
+            fwRunning = true;
+            await pickDriveAndWrite();
+        }
+
+        function closeFwProgress() {
+            if (fwProgressTimer) { clearInterval(fwProgressTimer); fwProgressTimer = null; }
+            fwRunning = false;
+            document.getElementById('fwProgressMask').classList.add('hidden');
+            document.getElementById('fwSteps').classList.add('hidden');
+            document.getElementById('fwTrack').classList.remove('hidden');
+            document.getElementById('fwPercent').classList.remove('hidden');
+            showFwActions(null, null);
+            setFwProgress(0);
+        }
+
+        // 弹窗按钮绑定
+        document.getElementById('fwConfirmYesBtn').addEventListener('click', startFirmwareUpgrade);
+        document.getElementById('fwConfirmNoBtn').addEventListener('click', () => {
+            closeFirmwareConfirm();
+            showNotification('已取消，固件未写入', 'info');
+        });
+        document.getElementById('fwRetryBtn').addEventListener('click', retryFwPick);
+        document.getElementById('fwCloseBtn').addEventListener('click', () => {
+            const btn = document.getElementById('fwCloseBtn');
+            if (btn.textContent === '刷新页面') { window.location.reload(); return; }
+            closeFwProgress();
+        });
         
         async function exportConfig() {
             if (!isConnected) { showNotification('请先连接设备', 'warning'); return; }
@@ -2437,7 +2841,7 @@
         window.toggleKeymapEnable = toggleKeymapEnable;
         window.resetAllKeymap = resetAllKeymap;
         window.resetAllToDefault = resetAllToDefault;
-        window.rebootToBootsel = rebootToBootsel;
+        window.openFirmwareUpgradeDialog = openFirmwareUpgradeDialog;
         window.exportConfig = exportConfig;
         window.importConfig = importConfig;
         window.saveWebPageToLocal = saveWebPageToLocal;
@@ -2468,7 +2872,7 @@
             taskbarResetAllBtn.addEventListener('click', resetAllToDefault);
             taskbarExportConfigBtn.addEventListener('click', exportConfig);
             taskbarImportConfigBtn.addEventListener('click', importConfig);
-            taskbarBootselBtn.addEventListener('click', rebootToBootsel);
+            taskbarBootselBtn.addEventListener('click', openFirmwareUpgradeDialog);
             importFileInput.addEventListener('change', handleImportFile);
             document.getElementById('resetAllKeymapBtn').addEventListener('click', resetAllKeymap);
             
