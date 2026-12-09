@@ -506,7 +506,7 @@
             <div class="fw-stage" id="fwStage">准备中…</div>
             <div class="fw-track" id="fwTrack"><div class="fw-fill" id="fwFill"></div></div>
             <div class="fw-percent" id="fwPercent">0%</div>
-            <div class="fw-hint" id="fwHint">升级过程中请勿拔下设备或关闭页面</div>
+            <div class="fw-hint" id="fwHint">如果下载长时间无反应，请刷新页面</div>
             <div class="fw-actions">
                 <button class="fw-btn fw-btn-primary fw-btn-big hidden" id="fwRetryBtn">选择 RPI-RP2 盘</button>
                 <button class="fw-btn fw-btn-default hidden" id="fwCloseBtn">关闭</button>
@@ -1881,44 +1881,46 @@
 
             closeFirmwareConfirm();
             document.getElementById('fwProgressMask').classList.remove('hidden');
-            document.getElementById('fwHint').textContent = '升级过程中请勿拔下设备或关闭页面';
+            document.getElementById('fwHint').textContent = '如果下载长时间无反应，请刷新页面';
             showFwActions(null, null);
             setFwProgress(0);
-            setFwStage('正在让设备进入刷机模式…');
+            setFwStage('正在下载固件 ' + FIRMWARE_FILE_NAME + ' …');
 
-            // 1. 发送刷机指令，让设备重启到 BOOTSEL
+            // 1. 【严格串行第一步】先把固件完整下载到内存，下完才继续往下走
+            try {
+                fwPendingBlob = await downloadFirmwareBlob();
+            } catch (e) {
+                console.error('固件下载失败：', e);
+                fwPendingBlob = null;
+                fallbackManualCopy('固件下载失败（' + (e && e.message ? e.message : e) + '）。设备仍在正常运行模式，请检查网络后重新点击“升级固件”。');
+                return;
+            }
+
+            // 2. 固件已下载完成，此时才下发刷机指令，让设备重启到 BOOTSEL
+            setFwStage('固件已下载完成，正在让设备进入刷机模式…');
             try {
                 await sendControlCommand(0x2F, 0);
             } catch (e) {
                 console.warn('发送刷机指令异常：', e);
             }
 
+            // 3. 等设备复位，旧 HID 连接断开（这时电脑上才会枚举出 RPI-RP2 盘）
             setFwStage('设备正在重启，等待 ' + FIRMWARE_DRIVE_NAME + ' 驱动器出现…');
             await sleepFw(1500);
             try { await connectionManager.handleImmediateDisconnection(); } catch (e) {}
             hideTaskbar();
 
-            // 2. 下载固件
-            setFwStage('正在下载固件 ' + FIRMWARE_FILE_NAME + ' …');
-            try {
-                fwPendingBlob = await downloadFirmwareBlob();
-            } catch (e) {
-                console.error('固件下载失败：', e);
-                fallbackManualCopy('固件下载失败（' + (e && e.message ? e.message : e) + '）。已为你启动手动下载，请把 ' + FIRMWARE_FILE_NAME + ' 拖入 ' + FIRMWARE_DRIVE_NAME + ' 驱动器。');
-                return;
-            }
-
-            // 3. 浏览器是否支持直接写盘
+            // 4. 浏览器是否支持直接写盘
             if (typeof window.showDirectoryPicker !== 'function') {
                 fallbackManualCopy('当前浏览器不支持自动写入磁盘（建议使用 Chrome / Edge）。已为你启动固件下载，请把 ' + FIRMWARE_FILE_NAME + ' 拖入 ' + FIRMWARE_DRIVE_NAME + ' 驱动器。');
                 return;
             }
 
-            // 4. 先看上次用过的盘还在不在（第二次升级可直接跳过选盘）
+            // 5. 先看上次用过的盘还在不在（第二次升级可直接跳过选盘）
             setFwStage('正在检查上次使用的 ' + FIRMWARE_DRIVE_NAME + ' 盘…');
             if (await tryReuseLastDrive()) return;
 
-            // 5. 给引导面板 + 自动弹选盘框，浏览器拦截时用户点一下大按钮即可
+            // 6. 给引导面板 + 自动弹选盘框，浏览器拦截时用户点一下大按钮即可
             prepareDrivePanel('RPI-RP2 盘已就绪，点下面的大按钮选中它；浏览器问「允许此网站修改文件？」时点“允许”。');
             if (typeof window.showDirectoryPicker !== 'function') {
                 fallbackManualCopy('当前浏览器不支持自动写入磁盘（建议用 Chrome / Edge）。已开始下载 ' + FIRMWARE_FILE_NAME + '，请手动拖入 ' + FIRMWARE_DRIVE_NAME + ' 盘。');
@@ -2115,7 +2117,9 @@
 
         async function retryFwPick() {
             if (fwRunning) return;
-            if (!fwPendingBlob) { showNotification('请重新点击“升级固件”', 'warning'); return; }
+            // 固件还没下载成功（例如断网）：重新走一遍完整流程（先下载 → 再进刷机模式 → 再选盘）
+            if (!fwPendingBlob) { startFirmwareUpgrade(); return; }
+            // 固件已下载好、设备已在刷机模式：只重新选盘写入
             fwRunning = true;
             await pickDriveAndWrite();
         }
